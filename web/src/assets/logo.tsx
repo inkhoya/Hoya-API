@@ -23,21 +23,26 @@ import { cn } from '@/lib/utils'
 export function Logo({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
-      id='newapi-logo'
-      viewBox='0 0 24 24'
+      id='hoya-logo'
+      viewBox='0 0 64 64'
       xmlns='http://www.w3.org/2000/svg'
       height='24'
       width='24'
       fill='none'
-      stroke='currentColor'
-      strokeWidth='2'
-      strokeLinecap='round'
-      strokeLinejoin='round'
       className={cn('size-6', className)}
       {...props}
     >
-      <title>New API</title>
-      <path d='M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3' />
+      <title>HOYA API</title>
+      <defs>
+        <linearGradient id='hoya-gold' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0' stopColor='#F3DCA8' />
+          <stop offset='1' stopColor='#C08F3E' />
+        </linearGradient>
+      </defs>
+      <rect width='64' height='64' rx='18' fill='#0B1322' />
+      <circle cx='32' cy='32' r='17' fill='url(#hoya-gold)' />
+      <circle cx='39' cy='26' r='14' fill='#0B1322' />
+      <circle cx='45' cy='18' r='2.6' fill='#F3DCA8' />
     </svg>
   )
 }

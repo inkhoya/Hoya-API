@@ -26,35 +26,53 @@ type AuthLayoutProps = {
   children: React.ReactNode
 }
 
+/**
+ * Editorial split screen: a quiet night-scene narrative on the left and a
+ * single glass card carrying whichever auth flow is active on the right.
+ * Every auth page (sign in / sign up / OTP / reset / passkey) inherits it.
+ */
 export function AuthLayout({ children }: AuthLayoutProps) {
   const { t } = useTranslation()
   const { systemName, logo, loading } = useSystemConfig()
 
   return (
-    <div className='relative grid h-svh max-w-none'>
-      <Link
-        to='/'
-        className='absolute top-4 left-4 z-10 flex items-center gap-2 transition-opacity hover:opacity-80 sm:top-8 sm:left-8'
-      >
-        <div className='relative h-8 w-8'>
-          {loading ? (
-            <Skeleton className='absolute inset-0 rounded-full' />
-          ) : (
-            <img
-              src={logo}
-              alt={t('Logo')}
-              className='h-8 w-8 rounded-full object-cover'
-            />
-          )}
+    <div className='auth-shell'>
+      <div className='auth-stage'>
+        <div className='auth-stage-inner'>
+          <Link to='/' className='auth-brand'>
+            <span className='auth-brand-mark'>
+              {loading ? (
+                <Skeleton className='absolute inset-0 rounded-full' />
+              ) : (
+                <img src={logo} alt={t('Logo')} className='size-full' />
+              )}
+            </span>
+            <span className='auth-brand-name'>{systemName}</span>
+          </Link>
+
+          <div className='auth-stage-copy'>
+            <span className='auth-eyebrow'>HOYA API / ACCESS</span>
+            <p className='auth-statement'>
+              一面玻璃，
+              <br />
+              照见所有模型。
+            </p>
+            <p className='auth-lede'>
+              深墨夜景里，玻璃只借光、不带色。把注意力留给数据本身，也留给每一次安静的进入。
+            </p>
+          </div>
+
+          <div className='auth-stage-foot'>
+            <span>01 / 统一接入</span>
+            <span>02 / 从容计量</span>
+            <span>03 / 光的方向</span>
+          </div>
         </div>
-        {loading ? (
-          <Skeleton className='h-6 w-24' />
-        ) : (
-          <h1 className='text-xl font-medium'>{systemName}</h1>
-        )}
-      </Link>
-      <div className='container flex items-center pt-16 sm:pt-0'>
-        <div className='mx-auto flex w-full flex-col justify-center space-y-2 px-4 py-8 sm:w-[480px] sm:p-8'>
+      </div>
+
+      <div className='auth-panel'>
+        <div className='auth-card'>
+          <span className='auth-card-eyebrow'>CONTROL ROOM / 2026</span>
           {children}
         </div>
       </div>

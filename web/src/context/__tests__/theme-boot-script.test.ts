@@ -23,8 +23,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { THEME_STORAGE_KEYS } from '@/lib/theme-storage'
 
-// The inline script in index.html must apply the theme class before React
-// mounts; Dark Reader checks `html.dark` only once while the page loads.
+// The inline script in index.html must apply the dark theme class before
+// React mounts; Dark Reader checks `html.dark` only once while loading.
 const html = readFileSync(
   resolve(import.meta.dirname, '../../../index.html'),
   'utf8'
@@ -35,11 +35,11 @@ function runBootScript() {
   new Function(bootScript)()
 }
 
-function mockSystemDarkMode(dark: boolean) {
+function mockSystemLightMode() {
   vi.spyOn(window, 'matchMedia').mockImplementation(
     (query: string) =>
       ({
-        matches: dark && query === '(prefers-color-scheme: dark)',
+        matches: false,
         media: query,
       }) as MediaQueryList
   )
@@ -56,40 +56,27 @@ afterEach(() => {
 })
 
 describe('index.html theme boot script', () => {
-  it('applies the saved dark preference to html before React mounts', () => {
-    mockSystemDarkMode(false)
-    localStorage.setItem(THEME_STORAGE_KEYS.mode, 'dark')
-
+  it('always applies the dark class before React mounts', () => {
+    mockSystemLightMode()
     runBootScript()
-
     expect(document.documentElement).toHaveClass('dark')
     expect(document.documentElement).not.toHaveClass('light')
   })
 
-  it('applies the saved light preference even when the system is dark', () => {
-    mockSystemDarkMode(true)
-    localStorage.setItem(THEME_STORAGE_KEYS.mode, 'light')
+  it.each(['light', 'sepia', 'system'])(
+    'ignores a stored %j preference',
+    (value) => {
+      mockSystemLightMode()
+      localStorage.setItem(THEME_STORAGE_KEYS.mode, value)
+      runBootScript()
+      expect(document.documentElement).toHaveClass('dark')
+      expect(document.documentElement).not.toHaveClass('light')
+    }
+  )
 
+  it('ignores the system colour scheme', () => {
+    mockSystemLightMode()
     runBootScript()
-
-    expect(document.documentElement).toHaveClass('light')
-    expect(document.documentElement).not.toHaveClass('dark')
-  })
-
-  it('follows the system dark mode when no preference is saved', () => {
-    mockSystemDarkMode(true)
-
-    runBootScript()
-
     expect(document.documentElement).toHaveClass('dark')
-  })
-
-  it('follows the system light mode when the saved value is invalid', () => {
-    mockSystemDarkMode(false)
-    localStorage.setItem(THEME_STORAGE_KEYS.mode, 'sepia')
-
-    runBootScript()
-
-    expect(document.documentElement).toHaveClass('light')
   })
 })

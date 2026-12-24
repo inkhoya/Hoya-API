@@ -29,6 +29,8 @@ For commercial licensing, please contact support@quantumnous.com
 
 @import './theme.css';
 @import './theme-presets.css';
+@import './nocturne.css';
+@import './nocturne-components.css';
 
 @layer base {
   :root {

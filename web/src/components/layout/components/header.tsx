@@ -19,19 +19,34 @@ For commercial licensing, please contact support@quantumnous.com
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 
-type HeaderProps = React.HTMLAttributes<HTMLElement>
+type HeaderProps = React.HTMLAttributes<HTMLElement> & {
+  /** Extra classes for the glass capsule (e.g. shrink on scroll). */
+  capsuleClassName?: string
+  /** The trigger requires a SidebarProvider; public shells opt out. */
+  showSidebarTrigger?: boolean
+}
 
-export function Header({ className, children, ...props }: HeaderProps) {
+export function Header({
+  className,
+  capsuleClassName,
+  showSidebarTrigger = true,
+  children,
+  ...props
+}: HeaderProps) {
   return (
     <header
-      className={cn(
-        'sticky top-0 z-40 h-[var(--app-header-height,3rem)] w-full shrink-0 bg-transparent',
-        className
-      )}
+      className={cn('w-full shrink-0 px-3 pt-3 sm:px-5', className)}
       {...props}
     >
-      <div className='flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3'>
-        <SidebarTrigger variant='ghost' className='size-8' />
+      <div
+        className={cn(
+          'app-capsule mx-auto flex h-[calc(var(--app-header-height,4.5rem)-0.75rem)] w-full max-w-[1680px] items-center gap-1.5 rounded-[1.15rem] px-2 sm:gap-2 sm:px-3.5',
+          capsuleClassName
+        )}
+      >
+        {showSidebarTrigger && (
+          <SidebarTrigger variant='ghost' className='size-8 md:hidden' />
+        )}
         {children}
       </div>
     </header>

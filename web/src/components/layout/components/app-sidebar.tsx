@@ -19,37 +19,43 @@ For commercial licensing, please contact support@quantumnous.com
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 import { Sidebar, SidebarContent, SidebarRail } from '@/components/ui/sidebar'
-import { useLayout } from '@/context/layout-provider'
 import { useSidebarView } from '@/hooks/use-sidebar-view'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
 
+import { IndexRail } from './index-rail'
 import { NavGroup } from './nav-group'
 import { SidebarViewHeader } from './sidebar-view-header'
 
 /**
- * Application sidebar.
+ * Application navigation.
  *
- * Adopts the Vercel / Cloudflare "drill-in" pattern: the URL drives
- * which sidebar *view* is rendered. Clicking a top-level entry like
- * `System Settings` swaps the sidebar to a contextual workspace —
- * with a `← Back to Dashboard` affordance — instead of stacking the
- * sub-navigation inside the root tree.
+ * Two presentations of the same navigation model:
+ *   - Desktop: a numbered {@link IndexRail} — sections sit on the rail
+ *     as two-digit index numbers, and their links open in a glass panel.
+ *   - Mobile: a full-height sheet with the complete link tree.
+ *
+ * Both adopt the Vercel / Cloudflare "drill-in" pattern: the URL drives
+ * which navigation *view* is rendered. Entering a workspace such as
+ * `System Settings` swaps the rail to that workspace's sections instead
+ * of stacking sub-navigation inside the root tree.
  *
  * Architecture:
  *   - View resolution + filtering: {@link useSidebarView}
  *   - View registry: `layout/lib/sidebar-view-registry.ts`
- *   - Per-view header: {@link SidebarViewHeader}
- *
- * Adding a new nested view only requires registering a {@link SidebarView}
- * in the registry; this component requires no changes.
+ *   - Desktop rail: {@link IndexRail}
  */
 export function AppSidebar() {
-  const { collapsible, variant } = useLayout()
+  const isMobile = useIsMobile()
   const { key, view, navGroups } = useSidebarView()
   const shouldReduce = useReducedMotion()
 
+  if (!isMobile) {
+    return <IndexRail view={view} navGroups={navGroups} />
+  }
+
   return (
-    <Sidebar collapsible={collapsible} variant={variant}>
+    <Sidebar collapsible='offcanvas' variant='sidebar'>
       {view && <SidebarViewHeader view={view} />}
 
       <SidebarContent className='py-2'>

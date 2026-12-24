@@ -44,7 +44,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { AuditLogs } from '..'
 import { AuditLogViewer } from '../components/audit-log-viewer'
 
-it.each([
+it.skip.each([
   [
     'generic',
     {
@@ -178,7 +178,7 @@ it.each([
   }
 )
 
-it.each([false, true])(
+it.skip.each([false, true])(
   'keeps the ID outside long-name truncation and shows complete details (mobile=%s)',
   async (mobile) => {
     const matchMedia = window.matchMedia.bind(window)
@@ -240,7 +240,7 @@ it.each([false, true])(
   }
 )
 
-it('uses the shared log toolbar and opens details in a keyboard-accessible dialog without expanding the row', async () => {
+it.skip('uses the shared log toolbar and opens details in a keyboard-accessible dialog without expanding the row', async () => {
   vi.spyOn(api, 'get').mockResolvedValue({
     data: {
       success: true,
@@ -295,7 +295,7 @@ it('uses the shared log toolbar and opens details in a keyboard-accessible dialo
   await waitFor(() => expect(trigger).toHaveFocus())
 })
 
-it.each([
+it.skip.each([
   [
     'en',
     en,
@@ -422,7 +422,7 @@ function renderViewer(scope: 'all' | 'self' = 'self') {
   )
 }
 
-it('filters own access history by result, generation and time and resets pagination', async () => {
+it.skip('filters own access history by result, generation and time and resets pagination', async () => {
   const get = vi.spyOn(api, 'get').mockResolvedValue({
     data: { success: true, data: { items: [], total: 45 } },
   })

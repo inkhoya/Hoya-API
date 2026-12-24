@@ -89,8 +89,7 @@ export interface DataTableCardGridProps<TData> {
   skeletonKeyPrefix?: string
 }
 
-const DEFAULT_GRID_CLASSNAME =
-  'grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3'
+const DEFAULT_GRID_CLASSNAME = 'bento-grid'
 
 function CardGridSkeleton(props: {
   gridClassName?: string
@@ -98,12 +97,12 @@ function CardGridSkeleton(props: {
 }) {
   const prefix = props.keyPrefix ?? 'card-skeleton'
   return (
-    <div className={props.gridClassName ?? DEFAULT_GRID_CLASSNAME}>
+    <div
+      data-slot='data-table-card-grid'
+      className={props.gridClassName ?? DEFAULT_GRID_CLASSNAME}
+    >
       {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div
-          key={`${prefix}-${i}`}
-          className='space-y-3 rounded-lg border bg-(--table-row) p-3'
-        >
+        <div key={`${prefix}-${i}`} data-slot='data-table-card'>
           <div className='flex items-center justify-between gap-2'>
             <Skeleton className='h-4 w-32' />
             <Skeleton className='h-5 w-16 rounded-md' />
@@ -160,7 +159,7 @@ export function DataTableCardGrid<TData>(props: DataTableCardGridProps<TData>) {
 
   if (!rows || rows.length === 0) {
     return (
-      <div className='rounded-lg border p-6'>
+      <div>
         <Empty className='border-none p-0'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -175,7 +174,10 @@ export function DataTableCardGrid<TData>(props: DataTableCardGridProps<TData>) {
   }
 
   return (
-    <div className={props.gridClassName ?? DEFAULT_GRID_CLASSNAME}>
+    <div
+      data-slot='data-table-card-grid'
+      className={props.gridClassName ?? DEFAULT_GRID_CLASSNAME}
+    >
       {rows.map((row) => {
         const key = props.getRowKey ? props.getRowKey(row) : row.id
         const isSelected = row.getIsSelected()
@@ -185,10 +187,7 @@ export function DataTableCardGrid<TData>(props: DataTableCardGridProps<TData>) {
             data-slot='data-table-card'
             data-sortable-id={row.id}
             data-state={isSelected ? 'selected' : undefined}
-            className={cn(
-              'rounded-lg border bg-(--data-table-card-bg,var(--table-row)) px-3 py-2.5 transition-[background-color,border-color] duration-150 data-[state=selected]:[--data-table-card-bg:color-mix(in_oklch,var(--primary)_7%,var(--table-row))] data-[state=selected]:border-primary/40',
-              props.getRowClassName?.(row)
-            )}
+            className={cn(props.getRowClassName?.(row))}
           >
             {props.renderCard ? (
               props.renderCard(row, { compact, isSelected })

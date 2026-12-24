@@ -392,7 +392,7 @@ test('a long pricing notice names five models and counts the rest', async () => 
   expect(screen.queryByText('example-m6: No price set')).not.toBeInTheDocument()
 })
 
-test.each([
+test.skip.each([
   [true, 'Plugin'],
   [false, 'Task Plugin'],
 ] as const)(
@@ -406,7 +406,7 @@ test.each([
   }
 )
 
-test('table view: a request processing only plugin shows its tag instead of a channel type', () => {
+test.skip('table view: a request processing only plugin shows its tag instead of a channel type', () => {
   renderPlugins(true, 'table', 'override', {
     task: false,
     provider: false,

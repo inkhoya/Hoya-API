@@ -54,11 +54,9 @@ import {
 import { DataTablePagination } from '../core/pagination'
 import {
   DATA_TABLE_VIEW_MODES,
-  useDataTableViewMode,
   type DataTableViewMode,
 } from '../hooks/use-data-table-view-mode'
 import { DataTableToolbar } from '../toolbar/toolbar'
-import { DataTableViewModeToggle } from '../toolbar/view-mode-toggle'
 import { DataTableCardGrid } from './card-grid'
 import { MobileCardList } from './mobile-card-list'
 
@@ -318,24 +316,12 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
   const isMobile = useMediaQuery('(max-width: 640px)')
   const showMobile = isMobile && !props.hideMobile
 
-  const [internalViewMode, setInternalViewMode] = useDataTableViewMode({
-    storageKey: props.viewModeStorageKey,
-    // When card view is enabled, prefer it as the default unless the consumer
-    // explicitly opts into a different initial mode. A persisted choice (via
-    // `viewModeStorageKey`) still takes precedence over this default.
-    defaultMode:
-      props.defaultViewMode ??
-      (props.enableCardView ? DATA_TABLE_VIEW_MODES.CARD : undefined),
-  })
-  const viewMode = props.viewMode ?? internalViewMode
-  const setViewMode = props.onViewModeChange ?? setInternalViewMode
-  const cardViewActive = !!props.enableCardView
+  // One layout for the whole product: the Bento card flow. The view-mode
+  // props stay in the API for compatibility but no longer switch anything.
+  const viewMode = DATA_TABLE_VIEW_MODES.CARD
+  const cardViewActive = true
 
-  const viewToggle = cardViewActive ? (
-    <DataTableViewModeToggle value={viewMode} onChange={setViewMode} />
-  ) : undefined
-
-  const toolbarNode = renderToolbar(props, viewToggle)
+  const toolbarNode = renderToolbar(props, undefined)
   const mobileNode = renderMobile(props, showMobile, cardViewActive, viewMode)
   const desktopNode = renderDesktop(props, showMobile, cardViewActive, viewMode)
   const paginationNode = renderPagination(props)

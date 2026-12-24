@@ -1,0 +1,541 @@
+/*
+ * NOCTURNE GLASS — material layer.
+ *
+ * One visual language applied over the whole app so every feature page
+ * inherits it without per-page overrides:
+ *   1. Night scene  — deep-ink canvas, drifting light wells, fixed grain.
+ *   2. Glass         — colourless frosted surfaces with a lit top edge.
+ *   3. Champagne     — the single accent, reserved for primary actions,
+ *                      active navigation and focus rings.
+ *   4. Motion        — spring easing, underline reveals, calm hover lift.
+ *
+ * Tokens live in ./theme.css; this file only consumes them.
+ */
+
+/* ── Scene tokens ─────────────────────────────────────────────────────── */
+:root {
+  --scene-mid: #dde6f2;
+  --scene-edge: #e4ebf6;
+  --capsule-shadow: 0 10px 30px rgba(31, 52, 86, 0.12);
+  --overlay-scrim: rgba(16, 27, 47, 0.38);
+}
+.dark {
+  --scene-mid: #0b1322;
+  --scene-edge: #16233a;
+  --capsule-shadow: 0 12px 36px rgba(3, 7, 18, 0.42);
+  --overlay-scrim: rgba(3, 7, 18, 0.62);
+}
+
+/* ── 1. Night scene ───────────────────────────────────────────────────── */
+
+/* Reserve the scrollbar lane at all times so pages with and without
+   overflow share one viewport width — the centred header never shifts. */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--scene-base);
+  background-image: none;
+}
+
+/* Fixed canvas behind all content: three light wells + a diagonal night
+   gradient, drifting slowly so the glass always has moving light to catch. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      38rem circle at 84% 10%,
+      var(--scene-tint-a),
+      transparent 62%
+    ),
+    radial-gradient(
+      44rem circle at 6% 88%,
+      var(--scene-tint-b),
+      transparent 64%
+    ),
+    radial-gradient(
+      26rem circle at 32% 46%,
+      var(--scene-tint-c),
+      transparent 60%
+    ),
+    linear-gradient(
+      165deg,
+      var(--scene-base) 0%,
+      var(--scene-mid) 55%,
+      var(--scene-edge) 100%
+    );
+  animation: nocturne-drift 24s ease-in-out infinite alternate;
+}
+
+/* Fixed film grain over everything — keeps large gradients from banding
+   and gives the glass a tactile, photographic surface. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes nocturne-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2.4%, 1.8%, 0) scale(1.06);
+  }
+}
+
+/* ── 2. Glass surfaces ────────────────────────────────────────────────── */
+
+/* Cards: frosted panel with a lit top edge and a soft drop shadow. */
+[data-slot='card'] {
+  position: relative;
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur))
+    saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--glass-shadow);
+  transition:
+    border-color 0.5s var(--spring),
+    box-shadow 0.5s var(--spring),
+    background-color 0.5s var(--spring);
+}
+[data-slot='card']:hover {
+  border-color: var(--glass-border-strong);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* Floating layers: dialogs, popovers, menus, command palette, sheets. */
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'],
+[data-slot='popover-content'],
+[data-slot='dropdown-menu-content'],
+[data-slot='dropdown-menu-sub-content'],
+[data-slot='select-content'],
+[data-slot='context-menu-content'],
+[data-slot='context-menu-sub-content'],
+[data-slot='menubar-content'],
+[data-slot='hover-card-content'],
+[data-slot='combobox-content'],
+[data-slot='command'],
+[data-slot='sheet-content'],
+[data-slot='drawer-content'] {
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(60px) saturate(180%);
+  backdrop-filter: blur(60px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+[data-slot='dialog-overlay'],
+[data-slot='alert-dialog-overlay'],
+[data-slot='sheet-overlay'],
+[data-slot='drawer-overlay'] {
+  background-color: var(--overlay-scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Inputs borrow a little light instead of sitting on an opaque fill. */
+[data-slot='input']:not(:disabled),
+[data-slot='textarea']:not(:disabled) {
+  background-color: var(--glass-bg-soft);
+  transition:
+    background-color 0.4s var(--spring),
+    border-color 0.4s var(--spring);
+}
+[data-slot='input']:not(:disabled):hover,
+[data-slot='textarea']:not(:disabled):hover {
+  background-color: var(--glass-bg);
+}
+
+[data-slot='tabs-list'] {
+  background-color: var(--glass-bg-soft);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+/* ── 3. Buttons & the champagne accent ───────────────────────────────── */
+[data-slot='button'] {
+  transition:
+    transform 0.45s var(--spring),
+    box-shadow 0.45s var(--spring),
+    background-color 0.45s var(--spring),
+    border-color 0.45s var(--spring),
+    color 0.45s var(--spring),
+    filter 0.45s var(--spring);
+}
+
+[data-slot='button'][data-variant='default'] {
+  background-color: transparent;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 86%, #fff) 0%,
+    var(--primary) 46%,
+    color-mix(in srgb, var(--primary) 86%, #000) 100%
+  );
+  color: var(--primary-foreground);
+  border-color: color-mix(in srgb, var(--primary) 68%, #fff);
+  box-shadow:
+    0 4px 18px color-mix(in srgb, var(--primary) 24%, transparent),
+    inset 0 1px 0 rgba(255, 244, 214, 0.45),
+    inset 0 -1px 0 rgba(80, 50, 10, 0.25);
+}
+[data-slot='button'][data-variant='default']:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--primary) 32%, transparent),
+    inset 0 1px 0 rgba(255, 244, 214, 0.55);
+}
+[data-slot='button'][data-variant='default']:active {
+  transform: translateY(0) scale(0.97);
+}
+
+[data-slot='button'][data-variant='outline'] {
+  background-color: var(--glass-bg-soft);
+  border-color: var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+[data-slot='button'][data-variant='outline']:hover {
+  background-color: var(--glass-bg);
+  border-color: var(--glass-border-strong);
+}
+
+/* ── 4. Layout shell — floating glass capsule + glass index panel ────── */
+.app-capsule {
+  background-color: var(--glass-bg-soft);
+  -webkit-backdrop-filter: blur(60px) saturate(180%);
+  backdrop-filter: blur(60px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--capsule-shadow), inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 rgba(2, 6, 16, 0.18);
+}
+
+[data-slot='sidebar-wrapper'] {
+  background: transparent !important;
+}
+
+[data-slot='sidebar-inner'] {
+  background: var(--sidebar) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(48px) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: 1.25rem;
+  box-shadow: var(--glass-shadow);
+}
+
+/* Edge-docked variant (non-inset): square the corners and keep one hairline. */
+[data-variant='sidebar'] [data-slot='sidebar-inner'] {
+  border: 0;
+  border-right: 1px solid var(--glass-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Sticky top capsule: keeps the editorial bar on screen while the long
+   page scrolls, with a quiet scrim so content fades beneath it. */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.app-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--scene-base) 94%, transparent) 0%,
+    color-mix(in srgb, var(--scene-base) 72%, transparent) 62%,
+    transparent 100%
+  );
+}
+
+/* ── 4b. Navigation — open folio sidebar ─────────────────────────────── */
+
+/* Desktop navigation rides on the night scene as a quiet editorial column:
+   no slab, no inner scrollbar — it scrolls together with the page. */
+.index-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 14.5rem;
+  align-self: flex-start;
+  margin-right: 1.25rem;
+  padding: 0.4rem 0 2rem;
+  z-index: 30;
+}
+
+.index-rail-line {
+  width: 1.5rem;
+  height: 1px;
+  margin-left: 0.65rem;
+  background: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+.index-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.1rem;
+}
+
+.index-rail-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.index-rail-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0 0.65rem 0.4rem;
+  color: color-mix(in srgb, var(--foreground) 32%, transparent);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.index-rail-num {
+  color: color-mix(in srgb, var(--primary) 60%, transparent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+.index-rail-section-title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.index-rail-section[data-active] .index-rail-num {
+  color: var(--primary);
+}
+.index-rail-section[data-active] .index-rail-section-title {
+  color: color-mix(in srgb, var(--foreground) 68%, transparent);
+}
+
+.index-rail-back {
+  display: inline-flex;
+  width: 1.85rem;
+  height: 1.85rem;
+  margin: 0 0 1rem 0.45rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  transition:
+    color 0.45s var(--spring),
+    border-color 0.45s var(--spring),
+    background-color 0.45s var(--spring),
+    transform 0.45s var(--spring);
+}
+.index-rail-back:hover {
+  color: var(--foreground);
+  border-color: var(--glass-border-strong);
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+  transform: translateX(-2px);
+}
+
+.index-rail-folio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding: 0 0.65rem;
+  color: color-mix(in srgb, var(--foreground) 24%, transparent);
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.index-rail-folio::before {
+  content: '';
+  width: 1.25rem;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Link rows — one geometry for group links, workspace sections and links. */
+.index-rail-panel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.index-rail-panel-link,
+.index-rail [data-slot='sidebar-menu-button'],
+.index-rail [data-slot='sidebar-menu-sub-button'] {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 2.15rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.46rem 0.65rem;
+  border-radius: 0.7rem;
+  color: color-mix(in srgb, var(--foreground) 60%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  transition:
+    color 0.4s var(--spring),
+    background-color 0.4s var(--spring);
+}
+.index-rail-panel-link:hover,
+.index-rail [data-slot='sidebar-menu-button']:hover,
+.index-rail [data-slot='sidebar-menu-sub-button']:hover {
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+  color: color-mix(in srgb, var(--foreground) 94%, transparent);
+}
+.index-rail-panel-link[data-active],
+.index-rail [data-slot='sidebar-menu-button'][data-active],
+.index-rail [data-slot='sidebar-menu-sub-button'][data-active] {
+  background-color: color-mix(in srgb, var(--primary) 11%, transparent);
+  color: var(--primary);
+}
+
+/* Lit tick beside the current page. */
+.index-rail-panel-link[data-active]::before,
+.index-rail [data-slot='sidebar-menu-button'][data-active]::before,
+.index-rail [data-slot='sidebar-menu-sub-button'][data-active]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.55rem;
+  width: 2px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
+  transform: translateY(-50%);
+}
+
+.index-rail-panel-badge {
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  font-size: 10px;
+}
+
+/* Root groups reuse the sidebar menu primitives; the numbered section head
+   already labels them, so the built-in group label stays hidden. */
+.index-rail [data-slot='sidebar-group'] {
+  padding: 0;
+}
+.index-rail [data-slot='sidebar-group-label'] {
+  display: none;
+}
+.index-rail [data-slot='sidebar-menu'] {
+  gap: 1px;
+}
+.index-rail [data-slot='sidebar-menu-sub'] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 1px 0 0 0.65rem;
+  padding-left: 0.55rem;
+  border-left: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/* ── 4c. Brand lockup + editorial top navigation ──────────────────────── */
+.brand-mark {
+  border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 26%, transparent),
+    0 0 18px color-mix(in srgb, var(--primary) 18%, transparent);
+  transition:
+    box-shadow 0.5s var(--spring),
+    transform 0.5s var(--spring);
+}
+.brand-lockup:hover .brand-mark {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 32%, transparent),
+    0 0 26px color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.top-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.5s var(--spring);
+}
+.top-nav-link::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.5s var(--spring);
+}
+.top-nav-link:hover {
+  color: var(--foreground);
+}
+.top-nav-link:hover::after,
+.top-nav-link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.top-nav-link.is-active {
+  color: var(--primary);
+}
+
+[data-slot='sidebar-inset'] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Mobile sidebar sheet keeps the strong glass so text stays readable. */
+[data-slot='sidebar'][data-mobile='true'] {
+  background-color: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: blur(60px) saturate(180%);
+  backdrop-filter: blur(60px) saturate(180%);
+  border-right: 1px solid var(--glass-border);
+}
+
+/* ── 5. Motion preferences ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+  [data-slot='card'],
+  [data-slot='button'],
+  .index-rail-back,
+  .index-rail-panel-link,
+  .top-nav-link,
+  .top-nav-link::after {
+    transition: none;
+  }
+}
