@@ -245,22 +245,24 @@ body::after {
 }
 
 /* Sticky top capsule: keeps the editorial bar on screen while the long
-   page scrolls, with a quiet scrim so content fades beneath it. */
+   page scrolls, with a quiet scrim so content fades beneath it. The scrim
+   lives on the shared shell header so fixed public headers get it too. */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 40;
 }
-.app-header::before {
+.app-shell-header::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -2.5rem;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--scene-base) 94%, transparent) 0%,
-    color-mix(in srgb, var(--scene-base) 72%, transparent) 62%,
+    color-mix(in srgb, var(--scene-base) 97%, transparent) 0%,
+    color-mix(in srgb, var(--scene-base) 93%, transparent) 55%,
+    color-mix(in srgb, var(--scene-base) 80%, transparent) 64%,
     transparent 100%
   );
 }

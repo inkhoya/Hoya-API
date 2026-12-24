@@ -35,7 +35,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <header
-      className={cn('w-full shrink-0 px-3 pt-3 sm:px-5', className)}
+      className={cn('app-shell-header w-full shrink-0 px-3 pt-3 sm:px-5', className)}
       {...props}
     >
       <div
