@@ -28,6 +28,10 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          # Aliyun ACR personal instances reject OCI attestation manifests
+          # (application/vnd.oci.empty.v1+json), so disable provenance/SBOM.
+          provenance: false
+          sbom: false
           tags: |
             ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/hoya-api:latest
             ${{ secrets.ACR_REGISTRY }}/${{ secrets.ACR_NAMESPACE }}/hoya-api:${{ github.sha }}
