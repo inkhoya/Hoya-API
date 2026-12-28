@@ -205,7 +205,7 @@ afterEach(async () => {
   useAuthStore.getState().auth.reset()
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' } })
   await i18n.changeLanguage('en')
 })
 

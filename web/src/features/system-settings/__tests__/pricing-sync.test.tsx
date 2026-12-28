@@ -114,7 +114,9 @@ afterEach(() => {
   cleanup()
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: DEFAULT_CURRENCY_CONFIG })
+    .setConfig({
+      currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' },
+    })
 })
 
 describe('pricing synchronization', () => {

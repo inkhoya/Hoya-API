@@ -136,9 +136,20 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
       },
     })
 
-  const displayType = form.watch('general_setting.quota_display_type') ?? 'USD'
+  const displayType = form.watch('general_setting.quota_display_type') ?? 'CNY'
   const displayInCurrencyEnabled = form.watch('DisplayInCurrencyEnabled')
-  const showTokensOnlyOption = displayType === 'TOKENS'
+  // The site only quotes in RMB or USD. A legacy site still saved as
+  // TOKENS / CUSTOM keeps its row visible so it can be migrated in place.
+  const displayModeOptions = [
+    { value: 'CNY', label: t('CNY') },
+    { value: 'USD', label: t('USD') },
+  ]
+  if (displayType !== 'CNY' && displayType !== 'USD') {
+    displayModeOptions.push({
+      value: displayType,
+      label: displayType === 'TOKENS' ? t('Tokens Only') : t('Custom Currency'),
+    })
+  }
   const showQuotaPerUnit =
     displayType === 'TOKENS' ||
     defaultValues.QuotaPerUnit !== DEFAULT_CURRENCY_CONFIG.quotaPerUnit
@@ -192,12 +203,7 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                 <FormItem>
                   <FormLabel>{t('Display Mode')}</FormLabel>
                   <Select
-                    items={[
-                      { value: 'USD', label: t('USD') },
-                      { value: 'CNY', label: t('CNY') },
-                      { value: 'CUSTOM', label: t('Custom Currency') },
-                      { value: 'TOKENS', label: t('Tokens Only') },
-                    ]}
+                    items={displayModeOptions}
                     value={field.value}
                     onValueChange={field.onChange}
                   >
@@ -208,16 +214,11 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                     </FormControl>
                     <SelectContent alignItemWithTrigger={false}>
                       <SelectGroup>
-                        <SelectItem value='USD'>{t('USD')}</SelectItem>
-                        <SelectItem value='CNY'>{t('CNY')}</SelectItem>
-                        <SelectItem value='CUSTOM'>
-                          {t('Custom Currency')}
-                        </SelectItem>
-                        {showTokensOnlyOption && (
-                          <SelectItem value='TOKENS'>
-                            {t('Tokens Only')}
+                        {displayModeOptions.map((item) => (
+                          <SelectItem key={item.value} value={item.value}>
+                            {item.label}
                           </SelectItem>
-                        )}
+                        ))}
                       </SelectGroup>
                     </SelectContent>
                   </Select>

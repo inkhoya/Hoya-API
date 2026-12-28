@@ -71,7 +71,7 @@ afterEach(() => {
   usePricingPreferencesStore.setState({ currency: 'USD' })
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' } })
   localStorage.clear()
 })
 

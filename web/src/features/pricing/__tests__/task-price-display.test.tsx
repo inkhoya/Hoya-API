@@ -20,7 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, cleanup, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18next from 'i18next'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { api } from '@/lib/api'
 import {
@@ -256,6 +256,12 @@ it('updates count unit labels across cards, table cells and breakdowns with loca
   }
 })
 
+beforeEach(() => {
+  useSystemConfigStore.getState().setConfig({
+    currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' },
+  })
+})
+
 afterEach(async () => {
   cleanup()
   clients.forEach((client) => client.clear())
@@ -268,7 +274,7 @@ it('refreshes memoized provider prices when the group or display currency change
   const previous = useSystemConfigStore.getState().config.currency
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: DEFAULT_CURRENCY_CONFIG })
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' } })
   try {
     const shared = {
       ...model,

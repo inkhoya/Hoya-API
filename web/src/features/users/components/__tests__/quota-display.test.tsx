@@ -123,7 +123,9 @@ beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    .setConfig({
+      currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' },
+    })
 })
 afterEach(() => {
   cleanup()
@@ -131,7 +133,9 @@ afterEach(() => {
   useAuthStore.getState().auth.reset()
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    .setConfig({
+      currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' },
+    })
 })
 
 it('shows balance above secondary usage text and opens quota details on click', async () => {

@@ -81,7 +81,7 @@ afterEach(() => {
   queryClient.clear()
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' } })
   vi.useRealTimers()
   vi.unstubAllGlobals()
   useSystemConfigStore.persist.setOptions({ storage: originalStorage })

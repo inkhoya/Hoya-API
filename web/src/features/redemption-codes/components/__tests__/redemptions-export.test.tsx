@@ -84,7 +84,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   useSystemConfigStore
     .getState()
-    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG } })
+    .setConfig({ currency: { ...DEFAULT_CURRENCY_CONFIG, quotaDisplayType: 'USD' } })
   localStorage.clear()
 })
 

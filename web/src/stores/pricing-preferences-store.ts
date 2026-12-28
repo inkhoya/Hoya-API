@@ -29,12 +29,16 @@ type PricingPreferences = {
 export const usePricingPreferencesStore = create<PricingPreferences>()(
   persist(
     (set) => ({
-      currency: 'USD',
+      currency: 'site',
       setCurrency: (currency) => set({ currency }),
     }),
     {
       name: 'model-pricing-preferences',
+      version: 2,
       partialize: (state) => ({ currency: state.currency }),
+      // v2: default pricing currency follows the site currency (CNY) instead
+      // of USD; reset previously persisted v1 preferences once.
+      migrate: () => ({ currency: 'site' }) as PricingPreferences,
     }
   )
 )
