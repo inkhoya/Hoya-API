@@ -8,8 +8,8 @@
 
 /* ── 1. Bento card flow (the primary list layout) ─────────────────────── */
 
-/* Irregular editorial grid: the lead card spans two columns on wide
-   viewports, the rest fall into a calm two/three-column rhythm. */
+/* Calm editorial grid: every card shares the same column width, one to
+   three equal columns across breakpoints. */
 [data-slot='data-table-card-grid'],
 .bento-grid {
   display: grid;
@@ -28,10 +28,6 @@
   [data-slot='data-table-card-grid'],
   .bento-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  [data-slot='data-table-card-grid'] > :first-child,
-  .bento-grid > :first-child {
-    grid-column: span 2;
   }
 }
 
