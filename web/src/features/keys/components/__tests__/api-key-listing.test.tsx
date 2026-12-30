@@ -357,26 +357,17 @@ async function renderKeysPage(
   return { post, put }
 }
 
-it.skip('combines creation and last use while keeping expiry, models and IP restrictions separate', async () => {
+it('keeps expiry, group, models and IP restrictions visible on each key card', async () => {
   await renderKeysPage()
-  for (const name of ['Name', 'API Key', 'Group', 'Models', 'IP Restriction']) {
-    expect(screen.getByRole('columnheader', { name })).toBeInTheDocument()
+  for (const name of ['Group', 'Models', 'IP Restriction', 'Time', 'Expires']) {
+    expect(screen.getAllByText(name).length).toBeGreaterThan(0)
   }
-  expect(screen.getByRole('columnheader', { name: 'Time' })).toBeInTheDocument()
-  expect(
-    screen.getByRole('columnheader', { name: 'Expires' })
-  ).toBeInTheDocument()
-  const timeCell = screen.getByRole('cell', { name: /Created.*Last Used/ })
-  expect(within(timeCell).getByText('Last Used')).toBeInTheDocument()
-  const quotaHeader = screen.getByRole('columnheader', { name: 'Quota ($)' })
-  const quotaTrigger = screen.getByRole('button', {
-    name: /Remaining 80; Remaining percentage 40%; Used amount 120/,
-  })
-  expect(quotaHeader).not.toHaveClass('pr-8')
-  expect(quotaTrigger.closest('td')).not.toHaveClass('pr-8')
+  expect(screen.getByText('Never')).toBeInTheDocument()
+  expect(screen.getByText('default')).toBeInTheDocument()
+  expect(screen.getByText('Last Used')).toBeInTheDocument()
 })
 
-it.skip('restores dates hidden by the old default and preserves unrelated column preferences', async () => {
+it('restores dates hidden by the old default and preserves unrelated column preferences', async () => {
   localStorage.setItem(
     'api-keys:column-visibility',
     JSON.stringify({
@@ -387,13 +378,9 @@ it.skip('restores dates hidden by the old default and preserves unrelated column
     })
   )
   await renderKeysPage()
-  expect(screen.getByRole('columnheader', { name: 'Time' })).toBeInTheDocument()
-  expect(
-    screen.getByRole('columnheader', { name: 'Expires' })
-  ).toBeInTheDocument()
-  expect(
-    screen.queryByRole('columnheader', { name: 'Models' })
-  ).not.toBeInTheDocument()
+  expect(screen.getAllByText('Time').length).toBeGreaterThan(0)
+  expect(screen.getAllByText('Expires').length).toBeGreaterThan(0)
+  expect(screen.queryByText('Models')).not.toBeInTheDocument()
 })
 
 it.each([

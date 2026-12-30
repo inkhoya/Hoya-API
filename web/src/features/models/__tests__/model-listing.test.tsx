@@ -259,7 +259,7 @@ it('requests channel models and distinguishes catalog policy from availability u
   ).toBeVisible()
 })
 
-it.skip('keeps channel rows individually selectable and disables metadata mutations for mixed selection', async () => {
+it('keeps channel rows individually selectable and disables metadata mutations for mixed selection', async () => {
   await renderList()
   const user = userEvent.setup()
   await user.click(

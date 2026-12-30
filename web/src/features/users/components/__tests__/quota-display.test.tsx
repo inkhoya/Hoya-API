@@ -320,15 +320,13 @@ async function renderUsersList(emptyInvitation = false) {
   return get
 }
 
-it.skip('sends balance sorting to the server and keeps invitation details on two lines', async () => {
+it('sends balance sorting to the server and keeps invitation details on two lines', async () => {
   const get = await renderUsersList()
-  expect(
-    screen.getByRole('columnheader', { name: 'User Group' })
-  ).toBeInTheDocument()
+  expect(screen.getAllByText('User Group').length).toBeGreaterThan(0)
+  await userEvent.click(screen.getByRole('button', { name: 'Sort' }))
   await userEvent.click(
-    screen.getByRole('button', { name: 'Available Balance ($)' })
+    await screen.findByRole('menuitem', { name: 'Available Balance ($)' })
   )
-  await userEvent.click(screen.getByRole('menuitem', { name: 'Desc' }))
   await waitFor(() =>
     expect(get).toHaveBeenCalledWith('/api/user/', {
       params: expect.objectContaining({ sort_by: 'quota', sort_order: 'desc' }),
