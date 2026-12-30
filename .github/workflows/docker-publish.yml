@@ -12,6 +12,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Stamp version
+        run: printf '%s-%s' "$(date -u +%Y%m%d)" "${GITHUB_SHA::7}" > VERSION
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 

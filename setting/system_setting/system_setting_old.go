@@ -1,6 +1,6 @@
 package system_setting
 
-var ServerAddress = "https://api.inkhoya.top"
+var ServerAddress = ""
 var TaskPublicAddress = ""
 var WorkerUrl = ""
 var WorkerValidKey = ""
