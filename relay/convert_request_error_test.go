@@ -180,6 +180,58 @@ func TestImageRequestReservesFinalQuantityBeforeUpstream(t *testing.T) {
 	}
 }
 
+func TestImageHelperLeavesResponseFormatUnsetByDefault(t *testing.T) {
+	service.InitHttpClient()
+	for _, tc := range []struct {
+		name, body, override, want string
+	}{
+		{name: "unset stays unset", body: `{"model":"gpt-image-2","prompt":"a cat"}`},
+		{name: "keep explicit b64_json", body: `{"model":"gpt-image-2","prompt":"a cat","response_format":"b64_json"}`, want: "b64_json"},
+		{name: "channel override applies", body: `{"model":"gpt-image-2","prompt":"a cat"}`, override: "url", want: "url"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			received := make(chan []byte, 1)
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				body, err := io.ReadAll(r.Body)
+				if err == nil {
+					received <- body
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusBadGateway)
+				_, _ = io.WriteString(w, `{"error":{"message":"fixture upstream failure","type":"upstream_error"}}`)
+			}))
+			t.Cleanup(upstream.Close)
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			t.Cleanup(func() { common.CleanupBodyStorage(c) })
+			c.Request = httptest.NewRequest(http.MethodPost, "/v1/images/generations", strings.NewReader(tc.body))
+			c.Request.Header.Set("Content-Type", "application/json")
+			common.SetContextKey(c, constant.ContextKeyChannelType, constant.ChannelTypeOpenAI)
+			common.SetContextKey(c, constant.ContextKeyChannelBaseUrl, upstream.URL)
+			common.SetContextKey(c, constant.ContextKeyChannelKey, "fixture-key")
+			common.SetContextKey(c, constant.ContextKeyOriginalModel, "gpt-image-2")
+			common.SetContextKey(c, constant.ContextKeyChannelSetting, dto.ChannelSettings{})
+			if tc.override != "" {
+				common.SetContextKey(c, constant.ContextKeyChannelParamOverride, map[string]any{"operations": []any{map[string]any{"path": "response_format", "mode": "set", "value": tc.override}}})
+			}
+			request, err := helper.GetAndValidOpenAIImageRequest(c, relayconstant.RelayModeImagesGenerations)
+			require.NoError(t, err)
+			info := &relaycommon.RelayInfo{Request: request, OriginModelName: "gpt-image-2", RelayMode: relayconstant.RelayModeImagesGenerations,
+				RequestURLPath: c.Request.URL.Path, Billing: &imageReservation{held: 20000, limit: 500000},
+				PriceData: hosttypes.PriceData{UsePrice: true, ModelPrice: 0.04, GroupRatioInfo: hosttypes.GroupRatioInfo{GroupRatio: 1}},
+			}
+			apiErr := ImageHelper(c, info)
+			require.NotNil(t, apiErr)
+			require.Len(t, received, 1)
+			body := <-received
+			if tc.want == "" {
+				assert.False(t, ojson.GetBytes(body, "response_format").Exists(), string(body))
+				return
+			}
+			assert.Equal(t, tc.want, ojson.GetBytes(body, "response_format").String())
+		})
+	}
+}
+
 func TestOptInSafeToolLossRejectedAsBadRequestWithAdminDiagnostics(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	c, _ := gin.CreateTestContext(httptest.NewRecorder())
