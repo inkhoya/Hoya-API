@@ -68,7 +68,6 @@ import { PluginPartsBadges } from './plugin-parts-badges'
 import { PluginWebsiteLink } from './plugin-website-link'
 import { RevokedPluginWarning } from './revoked-plugin-warning'
 
-const VIEW_MODE_STORAGE_KEY = 'task-plugins-view-mode'
 
 type PluginsTableProps = {
   /** The kind the page URL names; without one the default kind is shown. */
@@ -452,8 +451,6 @@ export function PluginsTable(props: PluginsTableProps) {
         emptyDescription={t('Upload a JavaScript plugin.')}
         skeletonKeyPrefix='task-plugin'
         applyHeaderSize
-        enableCardView
-        viewModeStorageKey={VIEW_MODE_STORAGE_KEY}
         renderCard={(row) => (
           <PluginCard
             row={row}

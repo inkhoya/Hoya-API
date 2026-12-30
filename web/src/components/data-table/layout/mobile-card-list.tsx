@@ -197,7 +197,11 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
                 />
               )}
               <div className='min-w-0 flex-1'>
-                <CardRowContent row={row} compact={hasCompactMeta} />
+                <CardRowContent
+                  row={row}
+                  compact={hasCompactMeta}
+                  hideMobileFields
+                />
               </div>
             </div>
           </div>

@@ -23,6 +23,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Main } from './main'
 import { PageFooterProvider } from './page-footer'
@@ -56,6 +57,7 @@ export type SectionPageLayoutProps = {
 }
 
 export function SectionPageLayout(props: SectionPageLayoutProps) {
+  const { t } = useTranslation()
   const [footerContainer, setFooterContainer] = useState<HTMLDivElement | null>(
     null
   )
@@ -87,7 +89,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
               breadcrumb
             ) : (
               <span data-slot='section-page-eyebrow'>
-                HOYA API / Control room
+                HOYA API / {t('Control room')}
               </span>
             )}
           </div>

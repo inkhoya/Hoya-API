@@ -192,7 +192,7 @@ export function DataTableCardGrid<TData>(props: DataTableCardGridProps<TData>) {
             {props.renderCard ? (
               props.renderCard(row, { compact, isSelected })
             ) : (
-              <CardRowContent row={row} compact={compact} />
+              <CardRowContent row={row} compact={compact} showSelection />
             )}
           </div>
         )

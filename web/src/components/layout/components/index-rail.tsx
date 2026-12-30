@@ -21,6 +21,8 @@ import { ChevronLeft } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CURRENT_YEAR } from '@/lib/constants'
+
 import type {
   NavCollapsible,
   NavGroup as NavGroupModel,
@@ -141,7 +143,7 @@ export function IndexRail(props: IndexRailProps) {
       </nav>
 
       <span className='index-rail-folio' aria-hidden='true'>
-        {t('Index')} / {new Date().getFullYear()}
+        {t('Index')} / {CURRENT_YEAR}
       </span>
     </aside>
   )

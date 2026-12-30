@@ -61,7 +61,13 @@ function orderCardCells<TData>(
  *   [Field1 value] [Field2 value]
  *                          [Actions ⋯]
  */
-function CompactContent<TData>({ row }: { row: Row<TData> }) {
+function CompactContent<TData>({
+  row,
+  hideMobileFields,
+}: {
+  row: Row<TData>
+  hideMobileFields: boolean
+}) {
   const allCells = row
     .getVisibleCells()
     .filter((cell) => cell.column.id !== 'select')
@@ -82,7 +88,7 @@ function CompactContent<TData>({ row }: { row: Row<TData> }) {
         c !== titleCell &&
         c !== badgeCell &&
         c !== actionsCell &&
-        !cellMetas[i]?.mobileHidden
+        (!hideMobileFields || !cellMetas[i]?.mobileHidden)
     )
   )
 
@@ -139,7 +145,13 @@ function CompactContent<TData>({ row }: { row: Row<TData> }) {
  * Fallback content — condensed label:value pairs for tables without
  * mobileTitle/mobileBadge. Still respects mobileHidden.
  */
-function FallbackContent<TData>({ row }: { row: Row<TData> }) {
+function FallbackContent<TData>({
+  row,
+  hideMobileFields,
+}: {
+  row: Row<TData>
+  hideMobileFields: boolean
+}) {
   const allCells = row
     .getVisibleCells()
     .filter((cell) => cell.column.id !== 'select')
@@ -153,7 +165,9 @@ function FallbackContent<TData>({ row }: { row: Row<TData> }) {
   const actionsCell = allCells.find((c) => c.column.id === 'actions')
   const contentCells = orderCardCells(
     allCells.filter(
-      (c, i) => c.column.id !== 'actions' && !cellMetas[i]?.mobileHidden
+      (c, i) =>
+        c.column.id !== 'actions' &&
+        (!hideMobileFields || !cellMetas[i]?.mobileHidden)
     )
   )
 
@@ -208,10 +222,30 @@ function FallbackContent<TData>({ row }: { row: Row<TData> }) {
 export function CardRowContent<TData>(props: {
   row: Row<TData>
   compact: boolean
+  /** Apply the mobile-only `mobileHidden` rule (mobile list only). */
+  hideMobileFields?: boolean
+  /** Render the row-selection checkbox beside the card content. */
+  showSelection?: boolean
 }) {
-  return props.compact ? (
-    <CompactContent row={props.row} />
+  const hideMobileFields = props.hideMobileFields ?? false
+  const content = props.compact ? (
+    <CompactContent row={props.row} hideMobileFields={hideMobileFields} />
   ) : (
-    <FallbackContent row={props.row} />
+    <FallbackContent row={props.row} hideMobileFields={hideMobileFields} />
+  )
+
+  const selectCell = props.row
+    .getVisibleCells()
+    .find((cell) => cell.column.id === 'select')
+
+  if (!props.showSelection || !props.row.getCanSelect() || !selectCell) {
+    return content
+  }
+
+  return (
+    <div className='flex min-w-0 items-start gap-2'>
+      <div className='mt-0.5 shrink-0'>{renderCellContent(selectCell)}</div>
+      <div className='min-w-0 flex-1'>{content}</div>
+    </div>
   )
 }

@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils'
 
 import { DataTableFacetedFilter } from './faceted-filter'
 import { DataTableMobileFilterPanel } from './mobile-filter-panel'
+import { DataTableSortOptions } from './sort-options'
 import { DataTableViewOptions } from './view-options'
 
 type FilterDef = {
@@ -128,6 +129,10 @@ export type DataTableToolbarProps<TData> = {
    * Hide the View Options (column visibility) dropdown.
    */
   hideViewOptions?: boolean
+  /**
+   * Hide the Sort dropdown that stands in for column header sorting.
+   */
+  hideSortOptions?: boolean
   /**
    * Optional view-mode toggle (e.g. table vs. card) rendered in the right
    * action cluster, before the View Options dropdown. Typically a
@@ -328,6 +333,10 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
     <DataTableViewOptions table={props.table} />
   ) : null
 
+  const sortOptionsNode = !props.hideSortOptions ? (
+    <DataTableSortOptions table={props.table} />
+  ) : null
+
   const viewToggleNode = props.viewToggle ?? null
 
   const expandToggle = hasExpandable ? (
@@ -366,6 +375,7 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
             {resetButton}
             {searchButton}
             {viewToggleNode}
+            {sortOptionsNode}
             {viewOptionsNode}
           </>
         }
@@ -406,6 +416,7 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
             {resetButton}
             {searchButton}
             {viewToggleNode}
+            {sortOptionsNode}
             {viewOptionsNode}
           </div>
         </div>
@@ -430,6 +441,7 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
         {resetButton}
         {searchButton}
         {viewToggleNode}
+        {sortOptionsNode}
         {viewOptionsNode}
         {expandToggle}
       </div>

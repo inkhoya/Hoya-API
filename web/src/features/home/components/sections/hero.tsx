@@ -21,6 +21,7 @@ import { ArrowRight, BookOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { CURRENT_YEAR } from '@/lib/constants'
 
 
 interface HeroProps {
@@ -92,13 +93,15 @@ export function Hero(props: HeroProps) {
         </div>
 
         <div className='home-hero-aside'>
-          <span className='home-hero-aside-label'>INDEX / 2026</span>
+          <span className='home-hero-aside-label'>INDEX / {CURRENT_YEAR}</span>
           <ol className='home-hero-index'>
-            <li><span>01</span><span>UNIFIED ACCESS</span></li>
-            <li><span>02</span><span>QUIET METERING</span></li>
-            <li><span>03</span><span>DIRECTION OF LIGHT</span></li>
+            <li><span>01</span><span>{t('Unified access')}</span></li>
+            <li><span>02</span><span>{t('Quiet metering')}</span></li>
+            <li><span>03</span><span>{t('Direction of light')}</span></li>
           </ol>
-          <p className='home-hero-quote'>光有方向，层次由透明度建立。</p>
+          <p className='home-hero-quote'>
+            {t('Light gives direction; depth comes from transparency.')}
+          </p>
         </div>
       </div>
     </section>

@@ -321,7 +321,7 @@ export function ChannelsTable() {
   const totalCount = data?.data?.total || 0
   const typeCounts = data?.data?.type_counts
 
-  const [viewMode, setViewMode] = useDataTableViewMode({
+  const [viewMode] = useDataTableViewMode({
     storageKey: CHANNELS_VIEW_MODE_STORAGE_KEY,
     defaultMode: 'card',
   })
@@ -534,9 +534,6 @@ export function ChannelsTable() {
             'No channels available. Create your first channel to get started.'
           )}
           skeletonKeyPrefix='channel-skeleton'
-          enableCardView
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
           renderCard={(row, { isSelected }) => (
             <ChannelCard
               row={row}

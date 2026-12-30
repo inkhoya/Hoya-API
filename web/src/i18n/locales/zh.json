@@ -7833,6 +7833,11 @@
     "Zhipu": "智谱",
     "Zhipu GLM": "智谱GLM",
     "Zhipu V4": "智谱 V4",
-    "Zoom": "缩放"
+    "Zoom": "缩放",
+    "Control room": "控制台",
+    "Unified access": "统一接入",
+    "Quiet metering": "静默计量",
+    "Direction of light": "光的次序",
+    "Light gives direction; depth comes from transparency.": "光有方向，层次由透明度建立。"
   }
 }

@@ -24,6 +24,9 @@ For commercial licensing, please contact support@quantumnous.com
 export const DEFAULT_SYSTEM_NAME = 'HOYA API'
 export const DEFAULT_LOGO = '/logo.svg'
 
+// Shared calendar year for folio marks and hero index captions.
+export const CURRENT_YEAR = new Date().getFullYear()
+
 // LocalStorage Keys
 export const STORAGE_KEYS = {
   SYSTEM_NAME: 'system_name',
